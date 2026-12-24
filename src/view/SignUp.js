@@ -1,94 +1,75 @@
-import {
-  createUser,
-  sendEmail,
-  upDateUser,
-  uploadFileUserImg,
-} from '../lib/user/userService.js';
+import { signUp } from '../lib/user/userService.js';
+import { checkPhoto, uploadPhoto } from '../lib/user/photoService.js';
+import { createElement, runBusy } from '../lib/dom.js';
+import { getErrorMessage } from '../lib/errors.js';
+import PhotoField from './PhotoField.js';
 
 export default () => {
-  const viewSignUp = document.createElement('div');
-  viewSignUp.innerHTML = `
-  <section class="container container-signUp"> 
-  <h1>Sign Up</h1>
-    <section class="signInUp-input signUp-input">
-      <label>Full Name</label>
-      <input type="text"  id="signUpFullname" placeholder=" Enter your Name"  />
-      <label>Email</label>
-      <input type="email" id="signUpEmail" placeholder=" name@example.com" />
-      <label>Password</label>
-      <input type="password" id="signUpPassword" placeholder=" Enter your Password"  />
-      
-      <label>Chosse your photo</label>
-      <span>
-      <input type="file" id="signUpPhoto" aria-describedby="inputGroupPrepend" />
-      <p class="errMessage" id="errMessage"></p> 
-    </section>
+  const view = createElement(`
+    <main class="auth">
+      <div class="auth__cover"><img src="img/funkoLogoSignIn.jpg" width="1080" height="1080" alt=""></div>
+      <section class="auth__card">
+        <h1>Create your account</h1>
+        <form class="form" novalidate>
+          <label for="signUpName">Full name</label>
+          <input type="text" id="signUpName" name="name" maxlength="50" autocomplete="name" required aria-describedby="signUpMessage">
+          <label for="signUpEmail">Email</label>
+          <input type="email" id="signUpEmail" name="email" placeholder="name@example.com" autocomplete="email" required aria-describedby="signUpMessage">
+          <label for="signUpPassword">Password</label>
+          <input type="password" id="signUpPassword" name="password" minlength="6" autocomplete="new-password" required aria-describedby="signUpHint signUpMessage">
+          <p class="form__hint" id="signUpHint">At least 6 characters</p>
+          <p class="form__message" id="signUpMessage" role="alert"></p>
+          <button type="submit" class="button">Create account</button>
+        </form>
+        <p class="auth__switch">Have an account? <a href="#">Sign in</a></p>
+      </section>
+    </main>
+  `);
+  const card = view.querySelector('.auth__card');
+  const form = view.querySelector('form');
+  const message = view.querySelector('.form__message');
+  message.before(PhotoField({ id: 'signUpPhoto', label: 'Add a profile photo (optional)' }).element);
 
-    <button class="buttonAllLogin" id="buttonRegister"  >REGISTER</button>
-    <section class="signIn-dontAccount">
-      <span>Have an Account?</span>
-      <span><a id="buttonSignIn" class="signInUp-buttonSignInUp" href="" > <b>Sign In</b> </a></span>
-    </section>
-  </section>
-  `;
+  const showSuccess = (email, photoSaved) => {
+    const success = createElement(`
+      <div class="auth__success" tabindex="-1">
+        <h1>Check your inbox</h1>
+        <p></p>
+        <a class="button" href="#">Go to sign in</a>
+      </div>
+    `);
+    success.querySelector('p').textContent = `We sent a link to ${email}. Open it to confirm your account.${
+      photoSaved ? '' : ' Your photo could not be saved. You can add it later in your profile.'}`;
+    card.replaceChildren(success);
+    success.focus();
+  };
 
-  const signUpEmail = viewSignUp.querySelector('#signUpEmail');
-  const signUpPassword = viewSignUp.querySelector('#signUpPassword');
-  const signUpFullname = viewSignUp.querySelector('#signUpFullname');
-  const buttonRegister = viewSignUp.querySelector('#buttonRegister');
-  const signUpPhoto = viewSignUp.querySelector('#signUpPhoto');
-  const errMessage = viewSignUp.querySelector('#errMessage');
-  // const lengthFiles = signUpPhoto.files.length;
-  console.log(signUpPhoto.files.length);
-
-  buttonRegister.addEventListener('click', () => {
-    // e.preventDefault();
-    console.log('hola user');
-    console.log(signUpPhoto.files.length);
-    const signUpname = document.querySelector('#signUpFullname');
-    const passwordWrong = document.querySelector('#signUpPassword');
-    const emailWrong = document.querySelector('#signUpEmail');
-    if (signUpname.value === '' || passwordWrong.value === '' || emailWrong.value === '' || signUpPhoto.files.length === 0) {
-      // console.log(signUpname.value);
-      // console.log(passwordWrong.value);
-      // console.log(emailWrong.value);
-      // console.log(signUpPhoto.files.length);
-      // console.log('help');
-      signUpname.classList.add('wrong');
-      passwordWrong.classList.add('wrong');
-      emailWrong.classList.add('wrong');
-      signUpPhoto.classList.add('wrong');
-      errMessage.innerHTML = '*All fields required ';
-    } else {
-      createUser(signUpEmail.value, signUpPassword.value)
-        .then(() => {
-          console.log('registrado');
-          sendEmail();
-          // signupForm.reset();
-          uploadFileUserImg(signUpPhoto.files[0]).then((urlImg) => {
-            upDateUser(signUpFullname.value, urlImg);
-          });
-          window.location.hash = '';
-        // window.location.hash = '#/Home';
-        })
-        .catch((error) => {
-          console.log('hola error');
-          console.log(error);
-          console.log(error.message);
-
-          console.log(error.message.length);
-          errMessage.innerHTML = error.message;
-          window.location.hash = '#/Register';
-        });
-      sendEmail()
-        .then(() => {
-          errMessage.textContent = 'Please check your inbox to verify your account';
-        })
-        .catch((err) => {
-          errMessage.textContent = err.message;
-        });
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const name = form.elements.name.value.trim();
+    const email = form.elements.email.value.trim();
+    const password = form.elements.password.value;
+    const photo = form.elements.photo.files[0];
+    if (!name || !email || !password) {
+      message.textContent = 'Enter your name, your email and a password.';
+      const missing = ['name', 'email', 'password'].find((field) => !form.elements[field].value.trim());
+      form.elements[missing || 'password'].focus();
+      return;
+    }
+    message.textContent = '';
+    try {
+      if (photo) checkPhoto(photo);
+      const { photoSaved } = await runBusy(form.querySelector('.button'), 'Creating account…', () => signUp({
+        name,
+        email,
+        password,
+        uploadAvatar: async (uid) => (photo ? uploadPhoto('imgUser', uid, photo) : ''),
+      }));
+      showSuccess(email, photoSaved);
+    } catch (error) {
+      message.textContent = getErrorMessage(error);
     }
   });
 
-  return viewSignUp;
+  return view;
 };

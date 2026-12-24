@@ -1,44 +1,39 @@
 import { signOut } from '../lib/user/userService.js';
+import { createElement, showToast } from '../lib/dom.js';
+import { icons, wordmark } from './icons.js';
 
-export default () => {
-  const viewHeader = document.createElement('header');
-  viewHeader.innerHTML = `
-   <img class="imgHeader" src="img/funkOokWhite.png" width="160" height="60"  alt="logo">
-    <button id="hamburger" class="hamburger">
-      <i class="fa fa-bars"></i>
-    </button>
-    <ul class="menuList" id="menuList">
-        <li class=""><a href="#/Home"><i class=""></i>Home</a></li>
-        <li class=""><a href="#/Profile"><i class=""></i>Profile</a></li>
-        <li id="" class=""><span id =""><i class=""></i> <button id="btnLogOut" class="btnLogOut" >Log out</button></li>
-    </ul>
-`;
-  // *********************************************logOut
+const focusComposer = () => document.getElementById('postText')?.focus();
 
-  const btnLogOut = viewHeader.querySelector('#btnLogOut');
-  const hamburger = viewHeader.querySelector('#hamburger');
-  const menuList = viewHeader.querySelector('#menuList');
-  const imgHeader = viewHeader.querySelector('.imgHeader');
+// One element, two shapes: a bar at the bottom on phones and a side rail on wider screens.
+export default ({ hash }) => {
+  const header = createElement(`
+    <header class="shell-nav">
+      <a class="shell-nav__logo" href="#/Home" aria-label="Funk-ook, home">
+        ${wordmark}
+        <img class="shell-nav__mark" src="img/logo.png" width="120" height="97" alt="">
+      </a>
+      <nav class="shell-nav__menu" aria-label="Main">
+        <a class="shell-nav__item" href="#/Home">${icons.home}<span>Home</span></a>
+        <button type="button" class="shell-nav__item shell-nav__new">${icons.add}<span>New post</span></button>
+        <a class="shell-nav__item" href="#/Profile">${icons.person}<span>Profile</span></a>
+      </nav>
+      <button type="button" class="shell-nav__item shell-nav__logout">${icons.logout}<span>Log out</span></button>
+    </header>
+  `);
 
-  imgHeader.addEventListener('click', () => {
+  header.querySelector(`.shell-nav__menu a[href="${hash}"]`)?.setAttribute('aria-current', 'page');
+
+  header.querySelector('.shell-nav__new').addEventListener('click', () => {
+    if (window.location.hash === '#/Home') {
+      focusComposer();
+      return;
+    }
+    window.addEventListener('hashchange', focusComposer, { once: true });
     window.location.hash = '#/Home';
   });
-  hamburger.addEventListener('click', () => {
-    menuList.classList.toggle('show');
+  header.querySelector('.shell-nav__logout').addEventListener('click', () => {
+    signOut().catch(() => showToast('You could not be logged out. Try again.'));
   });
 
-  btnLogOut.addEventListener('click', (e) => {
-    e.preventDefault();
-    signOut()
-      .then(() => {
-        console.log('Cerrando sesión...');
-        window.location.hash = '';
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  });
-
-  return viewHeader;
+  return header;
 };
-// ************ok

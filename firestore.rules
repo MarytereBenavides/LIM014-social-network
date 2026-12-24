@@ -1,0 +1,65 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isMember() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isAuthor(post) {
+      return isMember() && post.id == request.auth.uid;
+    }
+
+    function canRead(post) {
+      return isMember() && (post.get('privacy', '') == 'public' || post.id == request.auth.uid);
+    }
+
+    function isText(value, limit) {
+      return value is string && value.size() <= limit;
+    }
+
+    match /posts/{postId} {
+      allow read: if isMember()
+        && (resource.data.privacy == 'public' || resource.data.id == request.auth.uid);
+
+      allow create: if isAuthor(request.resource.data)
+        && request.resource.data.keys().hasOnly(
+          ['id', 'user', 'userImg', 'posting', 'image', 'privacy', 'likes', 'createdAt'])
+        && isText(request.resource.data.posting, 500)
+        && request.resource.data.privacy in ['public', 'private']
+        && request.resource.data.likes.size() == 0
+        && request.resource.data.createdAt == request.time;
+
+      // The author edits the post, but not who owns it nor its likes.
+      allow update: if isAuthor(resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['posting', 'image', 'user', 'userImg'])
+        && isText(request.resource.data.posting, 500);
+
+      // Everybody else can only add or take back their own like.
+      allow update: if canRead(resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+        && request.resource.data.likes.toSet()
+          .difference(resource.data.likes.toSet()).hasOnly([request.auth.uid])
+        && resource.data.likes.toSet()
+          .difference(request.resource.data.likes.toSet()).hasOnly([request.auth.uid]);
+
+      allow delete: if isAuthor(resource.data);
+
+      match /comments/{commentId} {
+        function post() {
+          return get(/databases/$(database)/documents/posts/$(postId)).data;
+        }
+
+        allow read: if canRead(post());
+        allow create: if canRead(post())
+          && request.resource.data.keys().hasOnly(['userId', 'userName', 'comment', 'createdAt'])
+          && request.resource.data.userId == request.auth.uid
+          && isText(request.resource.data.comment, 300)
+          && request.resource.data.createdAt == request.time;
+        allow delete: if isMember()
+          && (resource.data.userId == request.auth.uid || post().id == request.auth.uid);
+      }
+    }
+  }
+}

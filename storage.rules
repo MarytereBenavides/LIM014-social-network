@@ -1,0 +1,16 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // One folder per person. Photos open by their link, and nobody can list the folders.
+    match /{folder}/{uid}/{fileName} {
+      allow get: if request.auth != null && folder in ['imgPost', 'imgUser'];
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && folder in ['imgPost', 'imgUser']
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

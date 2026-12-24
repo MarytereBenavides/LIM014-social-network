@@ -1,80 +1,115 @@
-# Funk-ook
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="src/img/wordmark-light.png">
+    <img src="src/img/wordmark-dark.png" width="240" alt="Funk-ook">
+  </picture>
+</p>
 
-https://maryterebenavides.github.io/LIM014-social-network/
+<p align="center">
+  A social network for Funko Pop collectors, built with plain JavaScript and Firebase.<br>
+  <a href="https://maryterebenavides.github.io/LIM014-social-network/demo.html"><strong>Try the demo, no account needed</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://maryterebenavides.github.io/LIM014-social-network/">Open the app</a>
+</p>
 
-## Índice
+![Home on a computer: menu on the left, posts in the middle and the profile card on the right](docs/images/home-desktop.png)
 
-* [1. Resumen de proyecto](#1-Resumen-de-proyecto)
-* [2. Investigación del público objetivo](#2-Investigación-del-público-objetivo)
-* [3. Test de usabilidad](#3-Test-de-usabilidad)
-* [4. Historias de usuario](#4-Historias-de-usuario)
-* [5. Diseño de interfaz de usuario ](#4-Historias-de-usuario)
-* [6. Prototipo final](#4-Prototipo-final)
+| Sign in | Home on a phone | Dark mode |
+| --- | --- | --- |
+| ![Sign in screen on a phone](docs/images/sign-in-phone.png) | ![Home on a phone, with the menu at the bottom](docs/images/home-phone.png) | ![Home on a phone in dark mode](docs/images/home-phone-dark.png) |
 
+## What you can do
 
-## 1. Resumen de proyecto
+- Create an account with your email, or sign in with Google
+- Recover your password
+- Post text and photos, for everybody or only for yourself
+- Edit and delete your own posts
+- Like posts and comment on them, with updates in real time
+- Change your name and your photo, also in the posts you already published
 
-Funk-ook es una red social destinada para amantes y coleccionistas de los famosos Funkos Pop. 
-En Funk-ook, los usuarios pueden compartir, comprar o vender sus nuevas adquisiciones. Esta red social permitirá, además, crear una cuenta de acceso, loguearse con ella, crear, editar, borrar y “likear” publicaciones.
-El proyecto se inspiró en las redes sociales actuales, tales como Instagram, Twitter, Facebook, Twitch, Linkedin, etc. Estas redes sociales han invadido nuestras vidas volviéndose indispensables en nuestro día a día.
-A raíz de esto, decidimos crear una red social destinada a un objetivo en común, Funkos Pop. Los usuarios de las redes sociales ya mencionadas buscan compartir con sus amistades lo que más les apasiona. Es por ello, que la red social que hemos realizado se centra en un público que quiera compartir su pasión por los Funkos Pop con otros usuarios que tengan los mismos intereses. 
+## Stack
 
-## 2. Investigación del público objetivo
+| Part | Tool |
+| --- | --- |
+| Interface | HTML, CSS and JavaScript modules, with no framework and no build step |
+| Accounts | Firebase Authentication |
+| Posts and comments | Cloud Firestore |
+| Photos | Cloud Storage for Firebase |
+| Tests | Node.js test runner and jsdom |
 
-Existiendo una alta demanda en la compra y venta de Funkos Pop y pocos espacios en los que estos pueden compartir temas específicos, decidimos satisfacer la alta demanda creando una red social con una temática específica, en este caso, la temática gira en torno a Funkos Pop.
+## Run it
 
-Nuestro público objetivo son seguidores, amantes y coleccionistas de Funkos Pop. 
+You need Node.js 20 or later.
 
+```bash
+git clone https://github.com/MarytereBenavides/LIM014-social-network.git
+cd LIM014-social-network
+npm install
+npm start
+```
 
-## 3. Test de usabilidad
+The app opens at `http://localhost:3000`, and the demo with sample posts at `http://localhost:3000/demo`.
 
-El proyecto se basó en un sistema de cuentas de usuario, siendo lo que las redes sociales actuales utilizan para garantizar la seguridad y la organización en un sistema con muchos usuarios. Ajustándonos a los requerimientos, contamos con las siguientes secciones:
+To use your own Firebase project:
 
-* **Sign In**: Para usuarios que ya tengan una cuenta creada.
-* **Sign Up**: Para usuarios nuevos.
-* **Recover** Password: Para usuarios que deseen recuperar su cuenta en caso olvide su contraseña.
-* **Home**: El ususario podrá crear, editar, eliminar y reaccionar a las publicaciones tanto suyas como de otros usuarios.
-* **Log out**: Para cuando el usuario desee cerrar sesión.
+1. Turn on Authentication (email and Google), Firestore and Storage in the Firebase console.
+2. Replace the values in `src/config/configFirebase.js`.
+3. Publish the rules in this repository with `npx firebase-tools deploy --only firestore:rules,storage`.
 
+## Tests
 
-## 4. Historias de usuario
+```bash
+npm test
+npm run lint
+```
 
-Estas son las historias de usuario que se tuvieron en cuenta para la realización del proyecto:
+The tests open the real screens and use them like a person would: they fill in the forms, press the buttons and read the result. They run against an in-memory copy of Firebase, so they need no account and no network.
 
-#### 1. Como usuario nuevo debo poder crear una cuenta con email y password válidos para ingresar a la red social.
+## How it is organized
 
-#### 2. Como usuario nuevo debo poder iniciar sesión con mi cuenta de Google para ingresar a la red social.
+```
+src/
+  main.js            starts the app and follows the session
+  viewController/    decides which screen to show, and who can open it
+  view/              one file per screen or component
+  lib/user/          everything that talks to Firebase
+  demo/              in-memory Firebase and the sample posts of the demo
+  css/               colors, base styles and one file per screen
+firestore.rules      who can read and write each post and comment
+storage.rules        who can upload and open each photo
+test/                tests
+```
 
-#### 3. Como usuario registrado debo poder iniciar sesión con email y password válidos para ingresar a la red social.
+Three decisions worth a look:
 
-#### 4. Yo como usuario loggeado debo poder visualizar los datos de mi perfil creado y editarlos para actualizar mi información.
+- **Private posts are private on the server.** The feed runs two queries, public posts and your own, because the rules reject any query that could return a private post of somebody else.
+- **Likes do not get lost.** The app sends "add me" or "remove me" instead of the full list, so two people can like a post at the same time.
+- **What people write is never treated as HTML.** Names, posts and comments go in as text, so nobody can run code in your browser through a post.
 
-#### 5. Como usuario loggeado debo poder crear, modificar y eliminar solo mis publicaciones.
-#### 6. Yo como usuario loggeado, puedo dar like y llevar un conteo de likes en las publicaciones para poder indicar que me gusta una publicación.
+## From 2021 to 2026
 
-## 5. Diseño de interfaz de usuario
+Funk-ook started in 2021 as a team project at the [Laboratoria](https://www.laboratoria.la/) bootcamp. In 2026 I went back to it, working with Claude Code, and fixed what I would not accept today.
 
-Estos fueron los diseños de alta fidelidad 
+| 2021 | 2026 |
+| --- | --- |
+| Fixed width of about 300 px | Adapts from phones to desktop, with dark mode |
+| Anybody with your same name could edit your posts | Only the account that wrote the post |
+| "Private" posts were saved as public | Private on screen and in the security rules |
+| "5 comments" was fixed text | Real comments |
+| Password recovery had a screen but did nothing | Sends the email |
+| Posts were sorted by the text of the date | Sorted by the server time |
+| Two photos with the same file name replaced each other | Each photo has its own path |
 
-* **Vista Mobile**
+The original screens are in [`docs/2021`](docs/2021).
 
-![](https://raw.githubusercontent.com/BrigitteNikoll/LIM014-social-network/BaxterDev/imagenes_Readme/Mobile_login.PNG)
-![](https://raw.githubusercontent.com/BrigitteNikoll/LIM014-social-network/BaxterDev/imagenes_Readme/Mobile_profile.PNG)
+## Team
 
+Funk-ook was created in 2021 by:
 
-## 6. Prototipo final
+- [Brigitte Nikoll](https://github.com/BrigitteNikoll)
+- [Denisse Montalvo](https://github.com/dmarinel)
+- [Marytere Benavides](https://github.com/MarytereBenavides)
 
-Se realizaron múltiples testeos para asegurar que Funk-ook cumpla con las necesidades que los usuarios requerían.
-Gracias a los feedback recibidos por parte de los usuarios, los coaches y nuestras compañeras, logramos encontrar la mejor versión para Funk-ook, teniendo como versión final una red social amigable, fácil de usar y entender, pero, sobre todo, una red social que cumple con una necesidad, y reúnes a los amantes de los funkos pop en un espacio seguro. 
+The 2026 version is by Marytere Benavides. This repository is a fork of the [Laboratoria project template](https://github.com/Laboratoria/LIM014-social-network).
 
-
-
-
-![](https://raw.githubusercontent.com/BrigitteNikoll/LIM014-social-network/BaxterDev/imagenes_Readme/Deskop_login.PNG)
-
-![](https://raw.githubusercontent.com/BrigitteNikoll/LIM014-social-network/BaxterDev/imagenes_Readme/Desktop_profile.PNG)
-
-
-
-
-
+Funko and Pop! are trademarks of Funko. This is a learning project with no relation to the company.
