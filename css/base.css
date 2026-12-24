@@ -210,7 +210,7 @@ button {
   font-weight: 600;
 }
 
-.form input,
+.form input:not([type='file']),
 .form textarea,
 .comments__form input {
   width: 100%;

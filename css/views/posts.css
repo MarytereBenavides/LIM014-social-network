@@ -51,8 +51,9 @@
 .composer__actions select {
   min-width: 0;
   min-height: 2.75rem;
-  padding: 0 0.75rem;
+  padding: 0 0.75rem 0 1rem;
   border: 0;
+  border-right: 0.75rem solid transparent;
   border-radius: 99rem;
   background: var(--field);
   font-weight: 600;
