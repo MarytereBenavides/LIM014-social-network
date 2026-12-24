@@ -57,7 +57,7 @@ export const openEditDialog = (post, onSave) => {
         </div>
         <div class="dialog__body">
           <label for="editText">Text</label>
-          <textarea id="editText" name="text" rows="4" maxlength="500"></textarea>
+          <textarea id="editText" name="text" rows="4" maxlength="500" autofocus></textarea>
           <p class="form__message" role="alert"></p>
           <div class="dialog__actions">
             <button type="button" class="button button--secondary" data-close>Cancel</button>
