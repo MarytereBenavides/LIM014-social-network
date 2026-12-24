@@ -1,3 +1,4 @@
+import { features } from '../config/features.js';
 import { createPost } from '../lib/user/postsService.js';
 import { uploadPhoto } from '../lib/user/photoService.js';
 import { createElement, runBusy, setAvatar } from '../lib/dom.js';
@@ -31,11 +32,13 @@ const Composer = (user) => {
       </div>
       <p class="form__message" role="alert"></p>
       <div class="composer__actions">
-        <label class="visually-hidden" for="postPrivacy">Who can see it</label>
-        <select id="postPrivacy" name="privacy">
-          <option value="public">Public</option>
-          <option value="private">Only me</option>
-        </select>
+        ${features.privatePosts ? `
+          <label class="visually-hidden" for="postPrivacy">Who can see it</label>
+          <select id="postPrivacy" name="privacy">
+            <option value="public">Public</option>
+            <option value="private">Only me</option>
+          </select>
+        ` : '<input type="hidden" name="privacy" value="public">'}
         <button type="submit" class="button" disabled>Post</button>
       </div>
     </form>

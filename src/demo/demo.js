@@ -1,6 +1,9 @@
 // The same app with sample posts and no server. Everything resets when the page reloads.
+import { features } from '../config/features.js';
 import { showToast } from '../lib/dom.js';
 import { createFakeFirebase } from './fakeFirebase.js';
+
+features.privatePosts = true;
 
 const HOUR = 60 * 60 * 1000;
 const backend = createFakeFirebase({ createUrl: (path, file) => URL.createObjectURL(file) });

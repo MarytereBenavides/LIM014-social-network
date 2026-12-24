@@ -22,7 +22,7 @@
 
 - Create an account with your email, or sign in with Google
 - Recover your password
-- Post text and photos, for everybody or only for yourself
+- Post text and photos, for everybody or only for yourself (private posts are in the demo for now, the public app turns them on in `src/config/features.js` once the security rules are published)
 - Edit and delete your own posts
 - Like posts and comment on them, with updates in real time
 - Change your name and your photo, also in the posts you already published

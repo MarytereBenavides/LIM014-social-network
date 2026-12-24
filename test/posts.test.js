@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { features } from '../src/config/features.js';
 import { parseLegacyDate } from '../src/lib/format.js';
 import { openApp, waitFor } from './support/app.js';
 
@@ -47,6 +48,24 @@ test('two photos with the same name are kept as two files', async () => {
   }
   assert.equal(app.backend.files.size, 2);
   assert.ok(app.find('.post__image').src.includes('imgPost/'));
+});
+
+test('the private option appears only when the server can protect it', async () => {
+  const closed = await openHome(undefined, 0);
+  assert.equal(closed.find('#postPrivacy'), null);
+  closed.type('#postText', 'Public by default');
+  closed.submit('.composer');
+  await waitFor(() => closed.findAll('.post').length === 1);
+  assert.equal([...closed.backend.documents.values()][0].privacy, 'public');
+
+  features.privatePosts = true;
+  const open = await openHome(undefined, 0);
+  features.privatePosts = false;
+  open.type('#postText', 'Only for me');
+  open.find('#postPrivacy').value = 'private';
+  open.submit('.composer');
+  await waitFor(() => open.findAll('.post').length === 1);
+  assert.equal([...open.backend.documents.values()][0].privacy, 'private');
 });
 
 test('a failed upload keeps what you wrote and shows why', async () => {
