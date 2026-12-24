@@ -1,0 +1,61 @@
+@font-face {
+  font-family: 'Unbounded';
+  src: url('../fonts/unbounded.woff2') format('woff2');
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Onest';
+  src: url('../fonts/onest.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+
+  --font-display: 'Unbounded', 'Trebuchet MS', sans-serif;
+  --font-body: 'Onest', system-ui, sans-serif;
+
+  /* Surfaces go from the page up to what floats over it. */
+  --page: #eceefa;
+  --surface: #ffffff;
+  --field: #f1f2fc;
+  --raised: #e2e5fa;
+  --line: #d5d9f2;
+
+  --ink: #0e0b3c;
+  --ink-soft: #56547d;
+  --blue: #2b2bf3;
+  --blue-strong: #1717c4;
+  --blue-text: #2b2bf3;
+  --on-blue: #ffffff;
+  --like: #d3174b;
+  --danger: #c4122f;
+  --success: #0a6b45;
+
+  /* The big corner comes from the window of a Funko box. */
+  --window: 1.5rem 6rem 1.5rem 1.5rem;
+  --radius: 1.75rem;
+  --radius-field: 1rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0a0920;
+    --surface: #15143a;
+    --field: #1e1d4a;
+    --raised: #2a2960;
+    --line: #2f2e66;
+
+    --ink: #f3f3ff;
+    --ink-soft: #b1b0dd;
+    --blue: #4646ff;
+    --blue-strong: #5c5cff;
+    --blue-text: #a9adff;
+    --like: #ff7a9c;
+    --danger: #ff8a99;
+    --success: #6fe0b0;
+  }
+}
